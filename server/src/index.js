@@ -3,6 +3,9 @@ import cors from 'cors';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import { pool } from './db/pool.js';
+import adminRoutes from './routes/adminRoutes.js';
+import playerRoutes from './routes/playerRoutes.js';
+import { errorHandler } from './middleware/errorHandler.js';
 
 for (const name of ['ADMIN_PASSWORD', 'JWT_SECRET']) {
   if (!process.env[name]) {
@@ -20,6 +23,9 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use('/api/admin', adminRoutes);
+app.use('/api', playerRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -42,6 +48,12 @@ app.post('/api/auth/login', (req, res) => {
 
   return res.status(200).json({ token });
 });
+
+app.use((req, res) => {
+  return res.status(404).json({ error: 'Route not found' });
+});
+
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`DungeonCards API listening on port ${port}`);
