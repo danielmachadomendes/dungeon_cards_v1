@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../../utils/api.js';
+import CardView from '../cards/CardView.jsx';
 import {
   getAbilityModifier,
   getProficiencyBonus,
@@ -22,17 +23,6 @@ const abilities = [
   ['cha', 'CHA'],
 ];
 
-const mechanicLabels = {
-  toHit: 'To hit',
-  damage: 'Damage',
-  range: 'Range',
-  weaponMastery: 'Weapon mastery',
-  saveDc: 'Save DC',
-  uses: 'Uses',
-  castingTime: 'Casting time',
-  level: 'Spell level',
-};
-
 function signed(value) {
   if (!Number.isFinite(value)) return '—';
   return value >= 0 ? `+${value}` : String(value);
@@ -40,13 +30,6 @@ function signed(value) {
 
 function traitTitle(trait) {
   return trait.title || trait.slug || trait.trait_type;
-}
-
-function cardAccent(cardType) {
-  if (cardType === 'spell') return 'border-t-violet-400';
-  if (cardType === 'weapon' || cardType === 'attack') return 'border-t-amber-400';
-  if (cardType === 'feature') return 'border-t-blue-400';
-  return 'border-t-[#4c938b]';
 }
 
 function CharacterDeck() {
@@ -59,7 +42,6 @@ function CharacterDeck() {
   const [reloadKey, setReloadKey] = useState(0);
   const [updatingCards, setUpdatingCards] = useState(() => new Set());
   const [cardError, setCardError] = useState('');
-  const [printMessage, setPrintMessage] = useState('');
   const languageManuallyChanged = useRef(false);
 
   useEffect(() => {
@@ -157,7 +139,7 @@ function CharacterDeck() {
   }
 
   function handlePrint() {
-    setPrintMessage('Printing will be available in the next step.');
+    window.print();
   }
 
   if (loading && !deck) {
@@ -193,8 +175,8 @@ function CharacterDeck() {
   if (!deck) return null;
 
   return (
-    <main className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <main className="character-deck-page mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link className="text-xs font-semibold text-slate-400 transition hover:text-[#216661]" to="/">
           ← Create another character
         </Link>
@@ -207,8 +189,8 @@ function CharacterDeck() {
         </Link>
       </div>
 
-      <section className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_12px_42px_-30px_rgba(24,44,55,0.38)]">
-        <div className="relative overflow-hidden bg-[#1d5e5a] px-5 py-7 text-white sm:px-8 sm:py-9">
+      <section className="character-deck-shell overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_12px_42px_-30px_rgba(24,44,55,0.38)]">
+        <div className="relative overflow-hidden bg-[#1d5e5a] px-5 py-7 text-white sm:px-8 sm:py-9 print:hidden">
           <div className="absolute -right-10 -top-32 h-72 w-72 rounded-full border border-white/10" />
           <div className="absolute right-16 -top-20 h-52 w-52 rounded-full border border-white/10" />
           <div className="relative flex flex-wrap items-start justify-between gap-6">
@@ -244,7 +226,7 @@ function CharacterDeck() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-b border-slate-100 bg-[#fbfcfd] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="flex flex-col gap-4 border-b border-slate-100 bg-[#fbfcfd] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 print:hidden">
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
               Language
@@ -299,98 +281,56 @@ function CharacterDeck() {
           </div>
         </div>
 
-        {(error || cardError || printMessage) && (
-          <div className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs text-amber-800 sm:mx-8">
-            <span role={cardError || error ? 'alert' : 'status'}>{cardError || error || printMessage}</span>
-            {printMessage && (
-              <button className="font-bold underline" onClick={() => setPrintMessage('')} type="button">Dismiss</button>
-            )}
+        {(error || cardError) && (
+          <div className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs text-amber-800 sm:mx-8 print:hidden">
+            <span role="alert">{cardError || error}</span>
           </div>
         )}
 
         {loading && (
-          <p className="mx-5 mt-4 text-xs font-medium text-slate-400 sm:mx-8">Updating card language…</p>
+          <p className="mx-5 mt-4 text-xs font-medium text-slate-400 sm:mx-8 print:hidden">Updating card language…</p>
         )}
 
         {cards.length === 0 ? (
-          <div className="px-5 py-16 text-center sm:px-8">
+          <div className="px-5 py-16 text-center sm:px-8 print:hidden">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-xl text-slate-400">◇</span>
             <h2 className="mt-4 text-base font-bold text-slate-800">No cards in this deck yet</h2>
             <p className="mt-1 text-sm text-slate-400">Try another class or trait combination in the builder.</p>
             <Link className="mt-4 inline-flex text-sm font-bold text-[#216661] hover:underline" to="/">Back to builder</Link>
           </div>
         ) : (
-          <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-8 lg:grid-cols-3">
-            {cards.map((card) => {
-              const mechanics = resolveCardMechanics(card, deck.character, mode);
-              const resolvedFields = Object.entries(mechanics)
-                .filter(([, value]) => value !== null && value !== undefined && value !== '');
+          <div className="print-card-grid grid gap-5 p-5 sm:grid-cols-2 sm:p-8 lg:grid-cols-3">
+            {cards.map((card) => (
+              <div
+                className={`print-card-item relative ${card.include_in_print ? '' : 'print:hidden'}`}
+                key={card.card_id}
+              >
+                <div className="mb-2 flex w-[63mm] justify-end print:hidden">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-500 shadow-sm">
+                    <input
+                      aria-label={`Include ${card.title || card.slug} in print`}
+                      checked={Boolean(card.include_in_print)}
+                      className="h-4 w-4 accent-[#28736d]"
+                      disabled={updatingCards.has(card.card_id)}
+                      onChange={(event) => toggleCard(card, event.target.checked)}
+                      type="checkbox"
+                    />
+                    Include in print
+                    {updatingCards.has(card.card_id) && <span className="text-[#28736d]">Saving…</span>}
+                  </label>
+                </div>
 
-              return (
-                <article
-                  className={`flex min-h-[300px] flex-col overflow-hidden rounded-2xl border border-slate-200 border-t-[3px] bg-white shadow-[0_8px_24px_-22px_rgba(24,44,55,0.35)] ${cardAccent(card.card_type)}`}
-                  key={card.card_id}
-                >
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                            {card.card_type}
-                          </span>
-                          <span className="rounded-full bg-[#edf6f4] px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#28736d]">
-                            {String(card.action_economy || '').replaceAll('_', ' ')}
-                          </span>
-                        </div>
-                        <h2 className="mt-3 text-xl font-bold tracking-[-0.025em] text-slate-900">
-                          {card.title || card.slug}
-                        </h2>
-                      </div>
-                      <label className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-[10px] font-semibold text-slate-500">
-                        <input
-                          aria-label={`Include ${card.title || card.slug} in print`}
-                          checked={Boolean(card.include_in_print)}
-                          className="h-4 w-4 accent-[#28736d]"
-                          disabled={updatingCards.has(card.card_id)}
-                          onChange={(event) => toggleCard(card, event.target.checked)}
-                          type="checkbox"
-                        />
-                        Print
-                      </label>
-                    </div>
-
-                    {card.short_summary && (
-                      <p className="mt-3 text-sm leading-6 text-slate-500">{card.short_summary}</p>
-                    )}
-
-                    {resolvedFields.length > 0 && (
-                      <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3 rounded-xl bg-[#f7f9fa] p-3.5">
-                        {resolvedFields.map(([key, value]) => (
-                          <div className={key === 'damage' || key === 'range' ? 'col-span-2' : ''} key={key}>
-                            <dt className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                              {mechanicLabels[key] || key}
-                            </dt>
-                            <dd className="mt-0.5 break-words text-xs font-semibold text-slate-700">{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-
-                    {card.full_rules && (
-                      <details className="mt-4 border-t border-slate-100 pt-3">
-                        <summary className="cursor-pointer text-xs font-bold text-[#28736d]">Full rules</summary>
-                        <p className="mt-2 whitespace-pre-line text-xs leading-5 text-slate-500">{card.full_rules}</p>
-                      </details>
-                    )}
+                <div className="print-card-face relative">
+                  <CardView card={card} character={deck.character} mode={mode} />
+                  <div aria-hidden="true" className="print-crop-marks">
+                    <span className="crop-mark crop-mark-top-left" />
+                    <span className="crop-mark crop-mark-top-right" />
+                    <span className="crop-mark crop-mark-bottom-left" />
+                    <span className="crop-mark crop-mark-bottom-right" />
                   </div>
-
-                  <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
-                    <span className="font-mono text-[10px] text-slate-400">{card.slug}</span>
-                    {updatingCards.has(card.card_id) && <span className="text-[10px] font-semibold text-[#28736d]">Saving…</span>}
-                  </div>
-                </article>
-              );
-            })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>

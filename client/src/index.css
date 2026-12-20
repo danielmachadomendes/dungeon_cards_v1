@@ -40,3 +40,118 @@ button {
   scrollbar-color: #cbd4d8 transparent;
   scrollbar-width: thin;
 }
+
+.print-crop-marks {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  body {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    background: #fff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #root,
+  #root > div {
+    width: 100%;
+    min-height: 0;
+    background: #fff !important;
+  }
+
+  .character-deck-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .character-deck-shell {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .print-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 63mm) !important;
+    gap: 1mm !important;
+    justify-content: center !important;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  .print-card-item,
+  .print-card-face,
+  .print-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-card-item {
+    width: 63mm;
+    height: 88mm;
+  }
+
+  .print-card-face {
+    width: 63mm;
+    height: 88mm;
+  }
+
+  .print-crop-marks {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .crop-mark {
+    position: absolute;
+    width: 2mm;
+    height: 2mm;
+    border-color: #64748b;
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .crop-mark-top-left {
+    top: -0.5mm;
+    left: -0.5mm;
+    border-top-width: 0.2mm;
+    border-left-width: 0.2mm;
+  }
+
+  .crop-mark-top-right {
+    top: -0.5mm;
+    right: -0.5mm;
+    border-top-width: 0.2mm;
+    border-right-width: 0.2mm;
+  }
+
+  .crop-mark-bottom-left {
+    bottom: -0.5mm;
+    left: -0.5mm;
+    border-bottom-width: 0.2mm;
+    border-left-width: 0.2mm;
+  }
+
+  .crop-mark-bottom-right {
+    right: -0.5mm;
+    bottom: -0.5mm;
+    border-right-width: 0.2mm;
+    border-bottom-width: 0.2mm;
+  }
+}

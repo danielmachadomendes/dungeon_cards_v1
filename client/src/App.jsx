@@ -16,7 +16,7 @@ function BrandMark() {
 
 function SiteHeader() {
   return (
-    <header className="border-b border-slate-200/80 bg-white/90">
+    <header className="border-b border-slate-200/80 bg-white/90 print:hidden">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link to="/" className="flex items-center gap-3 text-slate-900">
           <BrandMark />
